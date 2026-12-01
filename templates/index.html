@@ -11,7 +11,8 @@
     "weight": {"icon": "◍", "tone": "amber", "label": "Trend"},
     "macros": {"icon": "◒", "tone": "coral", "label": "Breakdown"},
     "groups": {"icon": "◎", "tone": "indigo", "label": "Community"},
-    "meal_plan": {"icon": "✦", "tone": "teal", "label": "Planning"}
+    "meal_plan": {"icon": "✦", "tone": "teal", "label": "Planning"},
+    "recipes": {"icon": "✧", "tone": "rose", "label": "Cooking"}
 } %}
 
 <section class="dashboard-hero" aria-labelledby="dashboard-heading">
@@ -98,6 +99,16 @@
         <h3>Workout meal planning</h3>
         <p>Get daily calorie and macro targets for your workout goal, plus meals that fit what's left today.</p>
         <span class="card-link">Open meal plan <span aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="feature-card feature-card--{{ card_details.recipes.tone }}" href="{{ url_for('recipes.page') }}">
+        <div class="feature-topline">
+            <span class="feature-icon" aria-hidden="true">{{ card_details.recipes.icon }}</span>
+            <span class="feature-status">{{ card_details.recipes.label }}</span>
+        </div>
+        <h3>Smart recipes</h3>
+        <p>Recipes matched to your goal, calories left, and the ingredients you have. Log them in one click.</p>
+        <span class="card-link">Find recipes <span aria-hidden="true">→</span></span>
     </a>
 </section>
 

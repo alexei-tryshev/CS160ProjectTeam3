@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% set active_page = "recipes" %}
+
+{% block title %}Smart recipes | Wellness Tracker{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <a class="back-link" href="{{ url_for('main.home') }}">&larr; Back to dashboard</a>
+    <h1>Smart recipes</h1>
+    <p class="subtitle">Tell us what you're craving and what's in your kitchen. We'll find recipes that fit what's left of your day.</p>
+</header>
+
+<div class="card-grid">
+    <section class="card" aria-labelledby="request-heading">
+        <h2 id="request-heading">What are you in the mood for?</h2>
+        <form method="post" action="{{ url_for('recipes.page') }}" class="entry-form">
+            <label for="meal">Meal</label>
+            <select id="meal" name="meal">
+                {% for key, label in meal_types.items() %}
+                    <option value="{{ key }}"{% if options.meal == key %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="diet">Diet</label>
+            <select id="diet" name="diet">
+                {% for key, label in diets.items() %}
+                    <option value="{{ key }}"{% if options.diet == key %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="ingredients">Ingredients you have (optional)</label>
+            <input id="ingredients" name="ingredients" type="text" maxlength="120" value="{{ options.ingredients }}" placeholder="e.g. chicken, rice, spinach">
+
+            <button class="btn btn-primary" type="submit">Find my recipes</button>
+        </form>
+    </section>
+
+    <section class="card" aria-labelledby="budget-heading">
+        <h2 id="budget-heading">Your budget for this meal</h2>
+        <div class="tiles">
+            {% for key, label, unit in [("calories", "Calories", "kcal"), ("protein_g", "Protein", "g"), ("carbs_g", "Carbs", "g"), ("fat_g", "Fat", "g")] %}
+            <div class="tile">
+                <p class="tile-label">{{ label }}</p>
+                <p class="tile-value">{{ budget[key]|round|int }} {{ unit }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% if plan %}
+            <p class="field-hint">What's left of today's targets from your <a href="{{ url_for('meal_plan.page') }}">meal plan</a>.</p>
+        {% else %}
+            <p class="field-hint">A standard single meal. <a href="{{ url_for('meal_plan.page') }}">Set up a meal plan</a> to get recipes matched to your goal.</p>
+        {% endif %}
+    </section>
+</div>
+
+{% if searched %}
+<section class="card" aria-labelledby="results-heading">
+    <div class="card-heading">
+        <h2 id="results-heading">Your best matches</h2>
+        <span class="recipe-source">✦ Picked for you</span>
+    </div>
+
+    <div class="recipe-grid">
+        {% for recipe in recipes %}
+        <article class="recipe-card">
+            <span class="recipe-match">{{ recipe.match }}% match</span>
+            <h3>{{ recipe.name }}</h3>
+            <p class="recipe-macros">
+                <strong>{{ recipe.calories }} kcal</strong>
+                &middot; {{ recipe.protein_g }} g protein
+                &middot; {{ recipe.carbs_g }} g carbs
+                &middot; {{ recipe.fat_g }} g fat
+                &middot; {{ recipe.minutes }} min
+            </p>
+
+            <ul class="recipe-reasons" aria-label="Why we picked this">
+                {% for reason in recipe.reasons %}<li>{{ reason }}</li>{% endfor %}
+            </ul>
+
+            <h4>Ingredients (1 serving)</h4>
+            <ul>
+                {% for item in recipe.ingredients %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+
+            <h4>Steps</h4>
+            <ol>
+                {% for step in recipe.steps %}<li>{{ step }}</li>{% endfor %}
+            </ol>
+
+            <form method="post" action="{{ url_for('recipes.log_recipe') }}">
+                <input type="hidden" name="food" value="{{ recipe.name }}">
+                <input type="hidden" name="calories" value="{{ recipe.calories }}">
+                <input type="hidden" name="protein_g" value="{{ recipe.protein_g }}">
+                <input type="hidden" name="carbs_g" value="{{ recipe.carbs_g }}">
+                <input type="hidden" name="fat_g" value="{{ recipe.fat_g }}">
+                <button class="btn btn-secondary" type="submit">Log this meal</button>
+            </form>
+        </article>
+        {% else %}
+        <p class="empty-state">No recipes fit right now. Try a different diet, or you may be at today's calorie target.</p>
+        {% endfor %}
+    </div>
+    <p class="field-hint">How it works: each recipe is scored on your meal choice, calories left, workout goal, the ingredients you have and cooking time. Portions are adjusted to fit your budget.</p>
+</section>
+{% endif %}
+{% endblock %}
