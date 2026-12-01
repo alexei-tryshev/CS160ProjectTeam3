@@ -34,7 +34,9 @@
                             ("steps", "Steps", url_for("steps.page")),
                             ("weight", "Weight", url_for("weight.page")),
                             ("groups", "Groups", url_for("groups.page")),
-                            ("meal_plan", "Meal Plan", url_for("meal_plan.page"))
+                            ("meal_plan", "Meal Plan", url_for("meal_plan.page")),
+                            ("recipes", "Recipes", url_for("recipes.page"))
+
                         ] %}
                             <a class="nav-link" href="{{ href }}"{% if active_page == key %} aria-current="page"{% endif %}>
                                 {{ label }}

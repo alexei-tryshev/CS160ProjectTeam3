@@ -1654,3 +1654,87 @@ td.actions form {
         left: 28px;
     }
 }
+
+
+/* Smart recipes */
+
+.feature-card--rose { --card-accent: #d6608a; }
+
+.recipe-source {
+    color: var(--accent-dark);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.recipe-card {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-solid);
+}
+
+.recipe-card h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+
+.recipe-card h4 {
+    margin: 14px 0 4px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.recipe-card ul,
+.recipe-card ol {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.recipe-card form {
+    margin-top: auto;
+    padding-top: 16px;
+}
+
+.recipe-macros {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 14px;
+}
+
+.recipe-match {
+    align-self: flex-start;
+    margin-bottom: 8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.recipe-card ul.recipe-reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recipe-reasons li {
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-soft);
+    font-size: 12px;
+}
