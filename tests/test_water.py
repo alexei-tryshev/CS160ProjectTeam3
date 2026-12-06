@@ -1,7 +1,7 @@
 import json
 import re
 import unittest
-from datetime import date
+from datetime import date, timedelta
 
 from app import create_app
 from tests.auth_helpers import log_in
@@ -201,6 +201,40 @@ class WaterPageTestCase(unittest.TestCase):
             payload[-1],
             {"date": date.today().isoformat(), "total_oz": 12},
         )
+
+    def _chart(self, url):
+        body = self.client.get(url).get_data(as_text=True)
+        return json.loads(
+            re.search(r'id="chart-data"[^>]*>(.*?)</script>', body, re.S).group(1)
+        )
+
+    def test_chart_range_toggle(self):
+        old = (date.today() - timedelta(days=20)).isoformat()
+        self.repo.create_entry("water", self.user_id, {"date": old, "amount_oz": 10})
+
+        week = self._chart("/water")
+        self.assertEqual(len(week), 7)
+        self.assertNotIn(old, [point["date"] for point in week])
+
+        month = self._chart("/water?range=1m")
+        self.assertEqual(len(month), 30)
+        self.assertIn({"date": old, "total_oz": 10}, month)
+
+        self.assertEqual(len(self._chart("/water?range=zzz")), 7)
+        self.assertEqual(len(self._chart("/water?range=")), 7)
+
+    def test_range_buttons_and_today_total_unchanged(self):
+        self.repo.create_entry(
+            "water", self.user_id, {"date": date.today().isoformat(), "amount_oz": 32}
+        )
+        week = self.client.get("/water").get_data(as_text=True)
+        month = self.client.get("/water?range=1m").get_data(as_text=True)
+
+        self.assertIn('class="is-active" href="/water?range=1w"', week)
+        self.assertIn('class="is-active" href="/water?range=1m"', month)
+        self.assertIn("50% of daily goal", week)
+        self.assertIn("50% of daily goal", month)
+        self.assertIn("last 30 days", month)
 
     def test_oversized_amount_and_goal_are_rejected_with_messages(self):
         response = self.client.post(

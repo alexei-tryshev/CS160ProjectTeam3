@@ -30,6 +30,16 @@ from validation import validate_goal
 water_bp = Blueprint("water", __name__)
 water_bp.before_request(require_login)
 
+RANGE_DAYS = {
+    "1w": 7,
+    "1m": 30,
+}
+RANGE_LABELS = {
+    "1w": "1W",
+    "1m": "1M",
+}
+DEFAULT_RANGE = "1w"
+
 
 @water_bp.route(
     "/water",
@@ -60,12 +70,18 @@ def page():
             else:
                 form = entry_form_values(entry)
 
+    range_key = request.args.get("range", DEFAULT_RANGE)
+
+    if range_key not in RANGE_DAYS:
+        range_key = DEFAULT_RANGE
+
+    days = RANGE_DAYS[range_key]
     today = date.today()
 
-    week_entries = repository().list_entries_in_range(
+    window_entries = repository().list_entries_in_range(
         "water",
         current_user_id(),
-        window_start(7, today),
+        window_start(days, today),
         today.isoformat(),
     )
 
@@ -73,7 +89,7 @@ def page():
         repository().get_water_goal(current_user_id())
         or DEFAULT_WATER_GOAL_OZ
     )
-    today_total = total_for_date(week_entries, today.isoformat())
+    today_total = total_for_date(window_entries, today.isoformat())
     percent = goal_percent(today_total, goal_oz)
 
     entries = repository().list_entries(
@@ -91,7 +107,10 @@ def page():
         goal_oz=goal_oz,
         percent=percent,
         bar_percent=min(percent, 100),
-        chart=daily_totals(week_entries, today),
+        chart=daily_totals(window_entries, today, days),
+        range_key=range_key,
+        range_labels=RANGE_LABELS,
+        range_days=days,
     ), status
 
 
