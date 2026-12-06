@@ -54,8 +54,13 @@
                 </form>
             </details>
         </div>
+        <nav class="range-buttons" aria-label="Chart period">
+            {% for key, label in range_labels.items() %}
+                <a{% if key == range_key %} class="is-active"{% endif %} href="{{ url_for('water.page', range=key) }}">{{ label }}</a>
+            {% endfor %}
+        </nav>
         <div class="chart-box">
-            <canvas id="trend-chart" role="img" aria-label="Bar chart of daily water totals for the last 7 days"></canvas>
+            <canvas id="trend-chart" role="img" aria-label="Bar chart of daily water totals for the last {{ range_days }} days"></canvas>
         </div>
         <script type="application/json" id="chart-data" data-chart="water-bar">{{ chart|tojson }}</script>
     </section>
